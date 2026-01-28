@@ -1,50 +1,61 @@
-# Welcome to your Expo app 👋
+# GymJournal 🏋️
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A simple, no-nonsense workout tracking app for people who just want to log their lifts and see their progress.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Log workouts** — Track exercises, weight, reps, and equipment used
+- **Auto-categorization** — Type an exercise name and the app figures out if it's chest, back, legs, etc.
+- **Progress charts** — See your weight progression over time for each exercise
+- **Equipment filtering** — View stats filtered by equipment (Barbell vs Dumbbells, etc.)
+- **Streak tracking** — Stay motivated with workout streaks and achievements
+- **Offline-first** — All data stored locally on your device
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting Started
 
 ```bash
-npm run reset-project
+# Install dependencies
+pnpm install
+
+# Start the development server
+pnpm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Scan the QR code with Expo Go (iOS/Android) to run on your device.
 
-## Learn more
+## Building for iOS
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+# Install EAS CLI
+pnpm add -g eas-cli
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+# Build for iOS
+eas build --profile preview --platform ios
+```
 
-## Join the community
+## Tech Stack
 
-Join our community of developers creating universal apps.
+- **Expo** — React Native framework
+- **Expo Router** — File-based navigation
+- **Zustand** — State management with persistence
+- **React Native Gifted Charts** — Progress visualization
+- **Lucide Icons** — Clean, minimal icons
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Project Structure
+
+```
+app/
+├── (tabs)/           # Tab screens (Home, Progress, Achievements)
+├── log-workout.tsx   # Workout logging screen
+└── _layout.tsx       # Root layout
+
+stores/
+└── workoutStore.ts   # Zustand store with exercises, logs, stats
+
+components/
+└── ui/               # Reusable UI components
+```
+
+---
+
+Built for personal use. No accounts, no cloud sync, no BS — just you and your gains.
