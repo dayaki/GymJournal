@@ -1,98 +1,156 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { format } from "date-fns";
+import { useRouter } from "expo-router";
+import { Flame } from "lucide-react-native";
+import React, { useMemo } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { AppButton } from "../../components/ui/Button";
+import { Card } from "../../components/ui/Card";
+import { ScreenWrapper } from "../../components/ui/ScreenWrapper";
+import { Colors, Typography } from "../../constants/Theme";
+import { useWorkoutStore } from "../../stores/workoutStore";
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
+  const { stats, logs, exercises } = useWorkoutStore();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const recentLogs = useMemo(() => logs.slice(0, 5), [logs]);
+
+  const getExerciseName = (exerciseId: string) => {
+    const exercise = exercises.find((e) => e.id === exerciseId);
+    return exercise?.name || "Unknown";
+  };
+
+  return (
+    <ScreenWrapper title="Home" subtitle="" withScrollView={true}>
+      {/* Mini Streak Summary */}
+      <Card variant="flat" style={styles.streakCard}>
+        <View style={styles.streakContent}>
+          <Flame
+            color={stats.streak > 0 ? Colors.primary : Colors.textLight}
+            size={32}
+          />
+          <View style={styles.streakTextContainer}>
+            <Text style={styles.streakValue}>{stats.streak} Day Streak</Text>
+            <Text style={styles.streakSubtext}>
+              {stats.totalWorkouts} workouts logged
+            </Text>
+          </View>
+        </View>
+      </Card>
+
+      {/* Quick Log Action */}
+      <View style={styles.actionContainer}>
+        <AppButton
+          title="Log Workout"
+          onPress={() => router.push("/log-workout")}
+          style={{ width: "100%" }}
+        />
+      </View>
+
+      {/* Recent Activity */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>Recent Activity</Text>
+      </View>
+
+      {recentLogs.length === 0 ? (
+        <Text style={styles.emptyText}>No recent activity. Start logging!</Text>
+      ) : (
+        recentLogs.map((log) => (
+          <View key={log.id} style={styles.logItem}>
+            <View style={styles.logIconRow}>
+              <View style={styles.logDot} />
+              <Text style={styles.logExercise}>
+                {getExerciseName(log.exerciseId)}
+              </Text>
+            </View>
+            <Text style={styles.logDetail}>
+              {log.weight}kg x {log.reps}
+            </Text>
+            <Text style={styles.logDate}>
+              {format(new Date(log.date), "MMM d")}
+            </Text>
+          </View>
+        ))
+      )}
+    </ScreenWrapper>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  streakCard: {
+    marginBottom: 16,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  streakContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  streakTextContainer: {
+    flex: 1,
+  },
+  streakValue: {
+    fontFamily: Typography.fontFamily.bold,
+    fontSize: Typography.size.lg,
+    color: Colors.text,
+  },
+  streakSubtext: {
+    fontFamily: Typography.fontFamily.regular,
+    fontSize: Typography.size.sm,
+    color: Colors.textLight,
+    marginTop: 2,
+  },
+  actionContainer: {
+    marginBottom: 24,
+  },
+  sectionHeader: {
+    marginBottom: 16,
+  },
+  sectionTitle: {
+    fontFamily: Typography.fontFamily.bold,
+    fontSize: Typography.size.lg,
+    color: Colors.text,
+  },
+  logItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  logIconRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    flex: 1,
+  },
+  logDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.primary,
+  },
+  logExercise: {
+    fontFamily: Typography.fontFamily.bold,
+    fontSize: 14,
+    color: Colors.text,
+  },
+  logDetail: {
+    fontFamily: Typography.fontFamily.medium,
+    fontSize: 14,
+    color: Colors.text,
+    width: 80,
+    textAlign: "right",
+  },
+  logDate: {
+    fontFamily: Typography.fontFamily.regular,
+    fontSize: 12,
+    color: Colors.textLight,
+    width: 60,
+    textAlign: "right",
+  },
+  emptyText: {
+    color: Colors.textLight,
+    fontStyle: "italic",
   },
 });
